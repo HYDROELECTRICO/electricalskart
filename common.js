@@ -16,6 +16,9 @@ const CONFIG = {
   mapEmbed: 'https://www.google.com/maps?q=Ghanshyam%20Electricals%20%26%20Filter%20House%2C%20Bhagvati%20Society%2C%20Varachha%20Main%20Rd%2C%20Punagam%2C%20Surat%20395011&output=embed',
   siteName: 'ElectricalsKart',
   domain: 'https://electricalskart.com',
+  /* Call-a-Friend presence/signalling API. Set this to your deployed API path
+     (for example, https://api.example.com) when the calling backend is ready. */
+  callApi: '/api',
 
   /* ── OFFER BANNER ──
      ઑફર બદલવી હોય તો અહીં ટેક્સ્ટ બદલો. બંધ કરવી હોય તો enabled: false કરો. */
@@ -44,7 +47,7 @@ const GU = {
   catEarthing: '🌍 અર્થિંગ', catTools: '🛠️ ટૂલ્સ', catAppliances: '🏠 મોટા એપ્લાયન્સ',
   catKitchen: '🍳 કિચન એપ્લાયન્સ', catWaterPur: '💧 વોટર પ્યુરિફાયર', catWaterHeat: '🔥 ગીઝર અને હીટિંગ',
   catPersonal: '💇 પર્સનલ કેર', catComfort: '🌬️ હોમ કમ્ફર્ટ', catTv: '📺 એન્ટરટેઈનમેન્ટ',
-  hCall: 'કૉલ', hWa: 'વોટ્સએપ', hCart: 'કાર્ટ',
+  hCall: 'કૉલ', hWa: 'વોટ્સએપ', hCart: 'કાર્ટ', callFriend: 'મિત્રને કૉલ કરો',
   cartTitle: '🛒 તમારું કાર્ટ', cartEmpty: 'તમારું કાર્ટ ખાલી છે',
   cartEmptyHint: 'પ્રોડક્ટ પેજ પરથી "કાર્ટમાં ઉમેરો" દબાવો', cartTotal: 'કુલ:',
   cartOrder: '💬 WhatsApp પર ઓર્ડર કરો', cartClear: 'કાર્ટ ખાલી કરો',
@@ -269,6 +272,7 @@ function headerHTML() {
       '<button type="button" aria-label="Search products">🔍</button>' +
     '</div>' +
     '<div class="header-actions">' +
+      '<button class="call-friend-btn" type="button" onclick="openCallFriend()" aria-label="Call a Friend">👥 <span data-i18n="callFriend">Call a Friend</span></button>' +
       '<a href="tel:+' + CONFIG.phone + '"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 11.5 19.79 19.79 0 01.01 2.82 2 2 0 012 .66h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 8.56a16 16 0 006.35 6.35l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg><span data-i18n="hCall">Call</span></a>' +
       '<a href="https://wa.me/' + CONFIG.phone + '" target="_blank" rel="noopener">' + WA_SVG + '<span data-i18n="hWa">WhatsApp</span></a>' +
       '<button class="cart-btn" type="button" onclick="openCart()">' +
@@ -302,6 +306,7 @@ function headerHTML() {
     '<a class="m-link" href="about.html" data-i18n="navAbout">About Us</a>' +
     '<a class="m-link" href="contact.html" data-i18n="navContact">Contact</a>' +
     '<div class="m-cta">' +
+      '<button class="m-friend-call" type="button" onclick="openCallFriend();toggleMobileMenu()" data-i18n="callFriend">👥 Call a Friend</button>' +
       '<a class="m-call" href="tel:+' + CONFIG.phone + '" data-i18n="mCallNow">📞 Call Now</a>' +
       '<a class="m-wa" href="https://wa.me/' + CONFIG.phone + '" target="_blank" rel="noopener" data-i18n="mWaUs">💬 WhatsApp</a>' +
     '</div>' +
@@ -783,6 +788,91 @@ function initSearchEnhancements(){ var input=document.getElementById('siteSearch
   input.addEventListener('focus',function(){ if(!input.value.trim()) showRecent(); });
   input.addEventListener('input',function(){ var q=input.value.trim().toLowerCase(); pos(); if(!q){showRecent();return;} ekLoadProducts(function(products){ var res=products.filter(function(p){return (p._searchText || (p.name+' '+p.brand+' '+(p.search_keywords||[]).join(' ')+' '+(p.tags||[]).join(' ')).toLowerCase()).includes(q);}).slice(0,8); box.innerHTML=res.map(function(p){return '<div class="ek-suggest-item" onclick="location.href=\'product-detail.html?id='+p.id+'\'"><img loading="lazy" decoding="async" width="44" height="44" src="'+p.variants[0].image+'" alt=""><div><div class="ek-suggest-name">'+p.name+'</div><div class="ek-suggest-meta">'+p.brand+' · '+p.category+'</div></div></div>';}).join('')+'<div class="ek-suggest-item" onclick="saveRecentSearch(\''+escAttr(q)+'\');location.href=\'products.html?q='+encodeURIComponent(q)+'\'">Search for <b>'+q+'</b></div>'; box.style.display='block'; input.setAttribute('aria-expanded','true'); }); }); input.addEventListener('keydown',function(e){ if(e.key==='Enter') saveRecentSearch(input.value.trim()); }); document.addEventListener('click',function(e){ if(e.target!==input && !box.contains(e.target)) box.style.display='none';}); }
 function saveRecentSearch(q){ if(!q)return; var arr=ekIds('ek_recent_searches').map(String).filter(function(x){return x.toLowerCase()!==q.toLowerCase();}); arr.unshift(q); localStorage.setItem('ek_recent_searches',JSON.stringify(arr.slice(0,12))); }
+
+
+/* ─────────── CALL A FRIEND ───────────
+   User-facing cards deliberately contain only usernames. Internal IDs are kept
+   in data attributes and are never rendered in the UI. The API is optional for
+   static hosting; localStorage/BroadcastChannel makes presence work between
+   tabs on the same browser until a realtime backend is configured. */
+var ekCallTimer = null;
+function ekCallEsc(value) { var d = document.createElement('div'); d.textContent = value == null ? '' : String(value); return d.innerHTML; }
+function ekCallUsersLocal() {
+  var now = Date.now(), users = [];
+  try { users = JSON.parse(localStorage.getItem('ek_call_users') || '[]'); } catch (e) { users = []; }
+  return users.filter(function(u) { return u && u.username && now - Number(u.lastSeen || 0) < 45000; });
+}
+function ekCallTouch(username) {
+  if (!username) return;
+  var users = ekCallUsersLocal();
+  var found = users.find(function(u) { return u.username.toLowerCase() === username.toLowerCase(); });
+  if (!found) { found = { id: 'local-' + Date.now(), username: username }; users.push(found); }
+  found.lastSeen = Date.now(); found.online = true;
+  localStorage.setItem('ek_call_users', JSON.stringify(users));
+}
+function ekCallApi(path, options) {
+  var base = (CONFIG.callApi || '').replace(/\/$/, '');
+  if (!base) return Promise.reject(new Error('calling API is not configured'));
+  return fetch(base + path, Object.assign({ credentials: 'include', headers: { 'Content-Type': 'application/json' } }, options || {})).then(function(r) {
+    if (!r.ok) throw new Error('Call service unavailable');
+    return r.json();
+  });
+}
+function ekCallRender(users, loading) {
+  var list = document.getElementById('ekCallUserList'); if (!list) return;
+  if (loading) { list.innerHTML = '<div class="call-friend-status">Loading live users…</div>'; return; }
+  users = (users || []).filter(function(u) { return u && u.username; }).sort(function(a,b) { return String(a.username).localeCompare(String(b.username)); });
+  if (!users.length) { list.innerHTML = '<div class="call-friend-empty">કોઈ મિત્ર અત્યારે લાઈવ નથી.<small>મિત્રો ઓનલાઈન આવશે ત્યારે અહીં username દેખાશે.</small></div>'; return; }
+  list.innerHTML = users.map(function(u) {
+    var name = ekCallEsc(u.username), avatar = ekCallEsc(String(u.username).trim().charAt(0).toUpperCase());
+    return '<div class="call-user-row" data-call-user-id="' + ekCallEsc(u.id || u.userId || '') + '" data-phone="' + ekCallEsc(u.phone || '') + '">' +
+      '<span class="call-avatar">' + avatar + '</span><span class="call-user-name">' + name + '</span>' +
+      '<span class="call-online"><i></i> Live</span><button class="call-now-btn" type="button" onclick="startFriendCall(this)">📞 Call</button></div>';
+  }).join('');
+}
+function ekCallLoadUsers() {
+  var local = ekCallUsersLocal();
+  ekCallRender(local, !local.length);
+  ekCallApi('/users/live').then(function(data) {
+    var users = Array.isArray(data) ? data : (data.users || data.data || []);
+    ekCallRender(users, false);
+  }).catch(function() { ekCallRender(local, false); });
+}
+function openCallFriend() {
+  var m = document.getElementById('ekCallFriendModal');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'ekCallFriendModal'; m.className = 'call-friend-modal';
+    m.innerHTML = '<div class="call-friend-card" role="dialog" aria-modal="true" aria-labelledby="callFriendTitle">' +
+      '<div class="call-friend-head"><div><b id="callFriendTitle">👥 Call a Friend</b><small>Live friends</small></div><button type="button" class="call-friend-close" onclick="closeCallFriend()" aria-label="Close">×</button></div>' +
+      '<div class="call-friend-profile"><label for="callFriendUsername">Your username</label><div class="call-friend-profile-row"><input id="callFriendUsername" maxlength="30" placeholder="Enter username" autocomplete="nickname"><button type="button" onclick="saveCallFriendUsername()">Save</button></div><small>Your username will be shown to friends, not your long ID.</small></div>' +
+      '<div class="call-friend-list-head"><b>Live users</b><button type="button" onclick="ekCallLoadUsers()">↻ Refresh</button></div><div id="ekCallUserList"></div><p id="ekCallMessage" class="call-friend-message" aria-live="polite"></p></div>';
+    document.body.appendChild(m); m.addEventListener('click', function(e) { if (e.target === m) closeCallFriend(); });
+  }
+  var saved = localStorage.getItem('ek_call_username') || ''; var input = document.getElementById('callFriendUsername'); if (input) input.value = saved;
+  m.classList.add('open'); ekCallLoadUsers();
+  clearInterval(ekCallTimer); ekCallTimer = setInterval(function() { var me = localStorage.getItem('ek_call_username'); if (me) { ekCallTouch(me); ekCallApi('/presence', { method: 'POST', body: JSON.stringify({ username: me, online: true }) }).catch(function() {}); } ekCallLoadUsers(); }, 10000);
+}
+function closeCallFriend() { var m = document.getElementById('ekCallFriendModal'); if (m) m.classList.remove('open'); clearInterval(ekCallTimer); }
+function saveCallFriendUsername() {
+  var input = document.getElementById('callFriendUsername'), username = (input && input.value || '').trim().replace(/\s+/g, ' '), msg = document.getElementById('ekCallMessage');
+  if (!username || username.length < 2) { if (msg) msg.textContent = 'Please enter a username (at least 2 characters).'; return; }
+  localStorage.setItem('ek_call_username', username); ekCallTouch(username);
+  ekCallApi('/presence', { method: 'POST', body: JSON.stringify({ username: username, online: true }) }).catch(function() {});
+  if (msg) msg.textContent = 'You are live as ' + username; ekCallLoadUsers();
+}
+function startFriendCall(button) {
+  var row = button && button.closest('.call-user-row'); if (!row) return;
+  var id = row.getAttribute('data-call-user-id'), username = row.querySelector('.call-user-name').textContent, msg = document.getElementById('ekCallMessage');
+  button.disabled = true; button.textContent = 'Calling…';
+  ekCallApi('/calls', { method: 'POST', body: JSON.stringify({ targetUserId: id, targetUsername: username, type: 'audio' }) }).then(function(result) {
+    if (result.callUrl) location.href = result.callUrl; else if (msg) msg.textContent = 'Calling ' + username + '…';
+  }).catch(function() {
+    /* A phone number supplied by the live-user API remains a fallback for a
+       static deployment; it is never displayed alongside the username. */
+    var phone = row.getAttribute('data-phone');
+    if (phone) location.href = 'tel:' + phone; else if (msg) msg.textContent = 'Call service is not connected yet. Please try again shortly.';
+  }).then(function() { button.disabled = false; button.textContent = '📞 Call'; });
+}
 
 
 document.addEventListener('DOMContentLoaded', function() {
